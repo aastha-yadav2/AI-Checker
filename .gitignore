@@ -1,0 +1,26 @@
+# ========================================
+# TalentSense AI - .gitignore
+# ========================================
+
+# Environment
+.env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# Output
+output/
+
+# Embeddings
+embeddings/*.npy
+embeddings/*.faiss
+
+# Large Data Files
+data/*.jsonl
+data/*.csv
