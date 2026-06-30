@@ -1,5 +1,8 @@
 import type React from 'react';
+import { useState } from 'react';
 import { Save, Key, Database, Globe, Bell, Shield, Palette } from 'lucide-react';
+import { Card, PageHeader, Button, Toggle, TextField, SelectField } from '../components/ui';
+import { useTheme } from '../context/ThemeContext';
 
 interface SettingsSectionProps {
   title: string;
@@ -9,90 +12,67 @@ interface SettingsSectionProps {
 }
 
 const SettingsSection: React.FC<SettingsSectionProps> = ({ title, description, icon, children }) => (
-  <div className="glass-card p-5">
-    <div className="flex items-start gap-3 mb-5">
-      <div className="w-10 h-10 rounded-xl bg-primary-600/15 flex items-center justify-center flex-shrink-0">
+  <Card>
+    <div className="mb-5 flex items-start gap-3">
+      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400">
         {icon}
       </div>
       <div>
-        <h3 className="text-base font-semibold text-white">{title}</h3>
-        <p className="text-sm text-surface-200 mt-0.5">{description}</p>
+        <h3 className="th-heading text-base font-semibold">{title}</h3>
+        <p className="th-muted mt-0.5 text-sm">{description}</p>
       </div>
     </div>
     {children}
-  </div>
-);
-
-const InputField: React.FC<{
-  label: string;
-  type?: string;
-  placeholder: string;
-  defaultValue?: string;
-}> = ({ label, type = 'text', placeholder, defaultValue }) => (
-  <div>
-    <label className="block text-sm font-medium text-surface-200 mb-1.5">{label}</label>
-    <input
-      type={type}
-      placeholder={placeholder}
-      defaultValue={defaultValue}
-      className="w-full px-4 py-2.5 bg-surface-900/60 border border-white/5 rounded-xl text-sm text-surface-100 placeholder:text-surface-700 focus:outline-none focus:border-primary-500/40 focus:ring-1 focus:ring-primary-500/20 transition-all"
-    />
-  </div>
-);
-
-const ToggleSwitch: React.FC<{ label: string; description: string; defaultChecked?: boolean }> = ({
-  label,
-  description,
-  defaultChecked = false,
-}) => (
-  <div className="flex items-center justify-between py-3">
-    <div>
-      <p className="text-sm font-medium text-surface-100">{label}</p>
-      <p className="text-xs text-surface-700 mt-0.5">{description}</p>
-    </div>
-    <label className="relative inline-flex items-center cursor-pointer">
-      <input type="checkbox" className="sr-only peer" defaultChecked={defaultChecked} />
-      <div className="w-10 h-5.5 bg-surface-800 rounded-full peer peer-checked:bg-primary-600 transition-colors duration-200 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4.5 after:w-4.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-[18px]" />
-    </label>
-  </div>
+  </Card>
 );
 
 const Settings: React.FC = () => {
+  const { isDark, toggleTheme } = useTheme();
+
+  // Local UI state so toggles are interactive (persisted settings would be wired
+  // to the backend later — these reflect immediate user intent for now).
+  const [prefs, setPrefs] = useState({
+    emailNotifications: true,
+    rankingAlerts: true,
+    weeklyReports: false,
+    animations: true,
+    compactMode: false,
+    twoFactor: false,
+    sessionTimeout: true,
+    auditLogging: true,
+  });
+
+  const setPref = (key: keyof typeof prefs) => (value: boolean) =>
+    setPrefs((prev) => ({ ...prev, [key]: value }));
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Settings</h1>
-          <p className="text-surface-200 mt-1 text-sm">
-            Configure your TalentSense AI platform preferences.
-          </p>
-        </div>
-        <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl gradient-primary text-white text-sm font-semibold shadow-lg shadow-primary-600/20 hover:shadow-primary-600/40 hover:scale-[1.02] transition-all duration-200">
-          <Save size={16} />
-          Save Changes
-        </button>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Configure your TalentSense AI platform preferences."
+        actions={
+          <Button>
+            <Save size={16} />
+            Save Changes
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* API Configuration */}
         <SettingsSection
           title="API Configuration"
           description="Configure API keys and external services."
-          icon={<Key size={20} className="text-primary-400" />}
+          icon={<Key size={20} />}
         >
           <div className="space-y-4">
-            <InputField
+            <TextField
               label="Gemini API Key"
               type="password"
               placeholder="Enter your Gemini API key"
               defaultValue="••••••••••••••••"
             />
-            <InputField
-              label="API Rate Limit"
-              placeholder="Requests per minute"
-              defaultValue="60"
-            />
+            <TextField label="API Rate Limit" placeholder="Requests per minute" defaultValue="60" />
           </div>
         </SettingsSection>
 
@@ -100,15 +80,15 @@ const Settings: React.FC = () => {
         <SettingsSection
           title="Database"
           description="PostgreSQL connection settings."
-          icon={<Database size={20} className="text-primary-400" />}
+          icon={<Database size={20} />}
         >
           <div className="space-y-4">
-            <InputField
+            <TextField
               label="Database URL"
               placeholder="postgresql://user:pass@host:5432/db"
               defaultValue="postgresql://localhost:5432/talentsense"
             />
-            <InputField label="Connection Pool Size" placeholder="10" defaultValue="10" />
+            <TextField label="Connection Pool Size" placeholder="10" defaultValue="10" />
           </div>
         </SettingsSection>
 
@@ -116,22 +96,26 @@ const Settings: React.FC = () => {
         <SettingsSection
           title="Notifications"
           description="Manage notification preferences."
-          icon={<Bell size={20} className="text-primary-400" />}
+          icon={<Bell size={20} />}
         >
-          <div className="divide-y divide-white/5">
-            <ToggleSwitch
+          <div className="divide-y th-border">
+            <Toggle
               label="Email Notifications"
               description="Get notified about new candidate applications"
-              defaultChecked
+              checked={prefs.emailNotifications}
+              onChange={setPref('emailNotifications')}
             />
-            <ToggleSwitch
+            <Toggle
               label="Ranking Alerts"
               description="Notify when AI rankings are ready"
-              defaultChecked
+              checked={prefs.rankingAlerts}
+              onChange={setPref('rankingAlerts')}
             />
-            <ToggleSwitch
+            <Toggle
               label="Weekly Reports"
               description="Receive weekly analytics summary"
+              checked={prefs.weeklyReports}
+              onChange={setPref('weeklyReports')}
             />
           </div>
         </SettingsSection>
@@ -140,25 +124,16 @@ const Settings: React.FC = () => {
         <SettingsSection
           title="General"
           description="Platform-wide preferences."
-          icon={<Globe size={20} className="text-primary-400" />}
+          icon={<Globe size={20} />}
         >
           <div className="space-y-4">
-            <InputField
-              label="Platform Name"
-              placeholder="Your company name"
-              defaultValue="TalentSense AI"
-            />
-            <div>
-              <label className="block text-sm font-medium text-surface-200 mb-1.5">
-                Default Language
-              </label>
-              <select className="w-full px-4 py-2.5 bg-surface-900/60 border border-white/5 rounded-xl text-sm text-surface-100 focus:outline-none focus:border-primary-500/40 focus:ring-1 focus:ring-primary-500/20 transition-all">
-                <option>English</option>
-                <option>Spanish</option>
-                <option>French</option>
-                <option>German</option>
-              </select>
-            </div>
+            <TextField label="Platform Name" placeholder="Your company name" defaultValue="TalentSense AI" />
+            <SelectField label="Default Language" defaultValue="English">
+              <option>English</option>
+              <option>Spanish</option>
+              <option>French</option>
+              <option>German</option>
+            </SelectField>
           </div>
         </SettingsSection>
 
@@ -166,22 +141,26 @@ const Settings: React.FC = () => {
         <SettingsSection
           title="Appearance"
           description="Customize the visual theme."
-          icon={<Palette size={20} className="text-primary-400" />}
+          icon={<Palette size={20} />}
         >
-          <div className="divide-y divide-white/5">
-            <ToggleSwitch
+          <div className="divide-y th-border">
+            <Toggle
               label="Dark Mode"
-              description="Use dark theme (currently active)"
-              defaultChecked
+              description="Switch between dark and light themes"
+              checked={isDark}
+              onChange={toggleTheme}
             />
-            <ToggleSwitch
+            <Toggle
               label="Animations"
               description="Enable transition animations"
-              defaultChecked
+              checked={prefs.animations}
+              onChange={setPref('animations')}
             />
-            <ToggleSwitch
+            <Toggle
               label="Compact Mode"
               description="Reduce spacing in data tables"
+              checked={prefs.compactMode}
+              onChange={setPref('compactMode')}
             />
           </div>
         </SettingsSection>
@@ -190,22 +169,26 @@ const Settings: React.FC = () => {
         <SettingsSection
           title="Security"
           description="Security and access control settings."
-          icon={<Shield size={20} className="text-primary-400" />}
+          icon={<Shield size={20} />}
         >
-          <div className="divide-y divide-white/5">
-            <ToggleSwitch
+          <div className="divide-y th-border">
+            <Toggle
               label="Two-Factor Authentication"
               description="Require 2FA for all users"
+              checked={prefs.twoFactor}
+              onChange={setPref('twoFactor')}
             />
-            <ToggleSwitch
+            <Toggle
               label="Session Timeout"
               description="Auto-logout after 30 minutes of inactivity"
-              defaultChecked
+              checked={prefs.sessionTimeout}
+              onChange={setPref('sessionTimeout')}
             />
-            <ToggleSwitch
+            <Toggle
               label="Audit Logging"
               description="Log all user actions for compliance"
-              defaultChecked
+              checked={prefs.auditLogging}
+              onChange={setPref('auditLogging')}
             />
           </div>
         </SettingsSection>

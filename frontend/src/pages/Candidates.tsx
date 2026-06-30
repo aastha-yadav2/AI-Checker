@@ -125,7 +125,7 @@ const Candidates = () => {
   }, [page, limit, search, sortBy]);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto flex flex-col gap-8 animate-fade-in">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold th-heading">Candidate Intelligence</h1>

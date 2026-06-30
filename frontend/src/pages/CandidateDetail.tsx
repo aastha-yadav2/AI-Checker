@@ -41,7 +41,7 @@ const CandidateDetail = () => {
 
   if (loading) {
     return (
-      <div className="p-8 max-w-7xl mx-auto animate-pulse flex flex-col gap-6">
+      <div className="animate-pulse flex flex-col gap-6">
         <div className="h-8 w-24 bg-slate-700/20 rounded"></div>
         <div className="glass-card p-8 h-48"></div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -54,7 +54,7 @@ const CandidateDetail = () => {
 
   if (error || !profile) {
     return (
-      <div className="p-8 max-w-7xl mx-auto flex flex-col items-center justify-center min-h-[60vh] gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <div className="w-16 h-16 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center">
           <FileText size={32} />
         </div>
@@ -72,7 +72,7 @@ const CandidateDetail = () => {
   const initials = profile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto flex flex-col gap-6 animate-fade-in">
+    <div className="flex flex-col gap-6">
       <button 
         onClick={() => navigate('/candidates')}
         className="flex items-center gap-2 th-muted hover:text-blue-500 w-fit transition-colors mb-2"

@@ -49,7 +49,7 @@ export default function Submission() {
   };
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-8 animate-fade-in">
+    <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold th-heading flex items-center gap-3">
           <FileSpreadsheet className="w-8 h-8 text-blue-500" />
